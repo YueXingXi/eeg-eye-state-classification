@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>睁闭眼识别</title>
+<style>{{style.css}}</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="wave" viewBox="0 0 32 32"><path d="M2 17h6l3-8 5 17 5-21 3 12h6"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 18V6q0-2 2-2h5l3 3h6q2 0 2 2v1M3 19l3-8h16l-3 9H4Z"/></symbol>
+  <symbol id="open" viewBox="0 0 32 32"><path d="M2 16Q16-4 30 16Q16 36 2 16Z"/><circle cx="16" cy="16" r="5"/></symbol>
+  <symbol id="closed" viewBox="0 0 32 32"><path d="M3 11Q16 28 29 11M16 20v5M8 16l-3 4M24 16l3 4"/></symbol>
+  <symbol id="random" viewBox="0 0 24 24"><path d="M3 6h3c4 0 8 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v-.2"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" fill="currentColor"/></symbol>
+  <symbol id="cursor" viewBox="0 0 24 24"><path d="M3 3l7 17 3-7 7-3L3 3Zm10 10 7 7"/></symbol>
+</svg>
+<header>
+  <div class="bar">
+    <span class="logo"><svg><use href="#wave"/></svg></span>
+    <h1>睁闭眼识别</h1><span class="subtitle">双通道前额脑电</span>
+    <span id="status" class="push">正在载入模型…</span>
+    <button id="choose"><svg><use href="#folder"/></svg>选择目录</button>
+    <button id="help" class="link"><svg><use href="#info"/></svg>使用说明</button>
+  </div>
+</header>
+<div id="alert" role="alert" hidden></div>
+<main id="workspace" inert>
+  <aside class="panel">
+    <div class="heading">
+      <h2>信号选择</h2>
+      <button id="randomize" class="link"><svg><use href="#random"/></svg>随机起点</button>
+    </div>
+    <div class="form">
+      <label for="subject">同学编号</label>
+      <div class="pick"><select id="subject"></select>
+        <button id="prev" aria-label="上一位">‹</button><button id="next" aria-label="下一位">›</button>
+      </div>
+      <label>采集轮次</label><div id="sessions" class="switch"></div>
+      <div class="row"><label>状态段</label><span id="span"></span></div>
+      <div id="blocks" class="options"></div>
+      <hr>
+      <div class="fields">
+        <label for="start">起点<span class="field"><input type="number" inputmode="decimal" id="start" min="0" step="any"><small>秒</small></span></label>
+        <label for="duration">时长<span class="field"><input type="number" inputmode="decimal" id="duration" min="8" step="any"><small>秒</small></span></label>
+      </div>
+      <div id="presets" class="options">
+        <button data-duration="8">8 秒</button><button data-duration="16">16 秒</button>
+        <button data-duration="24">24 秒</button><button data-duration="all">整段</button>
+      </div>
+      <div id="hint">请选择同学和状态段。</div>
+    </div>
+    <button id="run" class="primary" disabled><svg><use href="#play"/></svg><span>开始识别</span></button>
+    <div class="examples"><span>答辩示例</span><button id="exampleA">示例 A</button><button id="exampleB">示例 B</button></div>
+  </aside>
+  <section class="right">
+    <article class="panel signal">
+      <div class="heading"><h2>脑电波形</h2><span id="where"></span><span class="meta push" id="rate">Fp1 / Fp2</span></div>
+      <div id="plot"><canvas aria-label="Fp1 与 Fp2 原始微伏电压，横轴为段内秒数"></canvas></div>
+      <div class="plotfoot">
+        <span id="range">等待读取记录</span><span class="meta" id="points"></span>
+        <span class="meta push drag"><svg><use href="#cursor"/></svg>拖动选区或边界调整输入</span>
+      </div>
+    </article>
+    <article class="panel result" aria-live="polite">
+      <div class="heading">
+        <h2>识别结果</h2><span class="badge">M2</span><span class="meta" id="source"></span>
+        <button id="reveal" class="push" hidden>核对标签</button><span id="truth" class="push" hidden></span>
+      </div>
+      <div id="empty">
+        <div class="eyepair"><svg><use href="#open"/></svg><i></i><svg><use href="#closed"/></svg></div>
+        <strong id="instruction">选择片段后，点击「开始识别」</strong>
+        <span id="explain">先看模型判断，再核对原始标签。</span>
+      </div>
+      <div id="output" hidden>
+        <div id="tabs" hidden></div>
+        <div id="detail">
+          <div class="decision">
+            <span id="icon"><svg><use href="#closed"/></svg></span>
+            <div><span class="meta" id="interval"></span><h3 id="verdict"></h3></div>
+          </div>
+          <div class="score"><span class="meta">模型得分</span><strong id="score"></strong></div>
+          <div class="score"><span class="meta">闭眼概率</span><strong id="prob"></strong></div>
+          <button id="math">查看计算</button>
+        </div>
+        <div id="rejected" hidden></div>
+        <div id="summary"></div>
+      </div>
+    </article>
+  </section>
+</main>
+<dialog id="modal">
+  <form method="dialog"><button aria-label="关闭">×</button></form>
+  <div id="manual">
+    <h2>现场演示</h2>
+    <p>从本地 <b>data_raw</b> 目录选一名同学，默认读取第二轮。可用「示例 A」「示例 B」切回讲稿中的两个片段，两者都现场计算。</p>
+    <p>选择状态段，拖动波形选区或输入起点、时长。时间从该段开头算起，按 250 Hz 对齐到最近采样点。每个输入至少 8 秒，不能跨段。</p>
+    <p>点击「开始识别」。M2 每次只处理 8 秒，长选区从左往右分窗。尾部不足 8 秒时，末窗向前取满，和前窗重叠。点击每个窗口可看原始得分。多窗只列出各窗判断，不合并投票。</p>
+    <p>点击「核对标签」查看记录的状态，点击「查看计算」讲解特征。原始标签用于分段与核对，模型的信号输入只有两列微伏电压。未通过质控的窗口会显示原因。</p>
+    <p>正式实验按同学编号留出本人，用其余 45 人的第一轮数据训练。未纳入者用 46 人的通用参数，仅供试用。这里固定使用已训练的 M2 和零阈值。</p>
+    <div class="note" id="path"></div>
+  </div>
+  <div id="formula" hidden>
+    <h2>这 8 秒如何得到分数</h2>
+    <p id="context"></p>
+    <table><thead><tr><th>特征</th><th>值 / dB</th><th>训练均值</th><th>标准差</th><th>标准化 z</th><th>权重 w</th><th>贡献 z × w</th></tr></thead><tbody></tbody></table>
+    <p id="equation" class="note"></p>
+    <p>标准化值 = (特征值 − 训练均值) / 训练标准差。分数 ≥ 0 判闭眼，分数 &lt; 0 判睁眼。闭眼概率由分数经 Sigmoid 换算，不能代表全班准确率。</p>
+    <p class="meta">θ、α、β 为三个频带的对数功率。α 峰贡献是 FOOOF 拟合得到的峰在 8 至 13 Hz（不含 13 Hz）内的平均贡献。显示值经过四舍五入。</p>
+  </div>
+</dialog>
+<script>{{wave.js}}</script><script>{{app.js}}</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# Local tools and generated files
+.venv/
+.idea/
+.vscode/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+Thumbs.db
+.DS_Store
+/Code/results/
+/Code/data/
+/Code/demo/*
+!/Code/demo/_internal/
+/Code/demo/_internal/*
+!/Code/demo/_internal/ui/
+
+# Track only the two EEG collections and their documentation.
+/data/*
+!/data/README.md
+!/data/data_raw/
+!/data/data_processed/
+*.xlsx
+*.xls
+*.zip
+*.exe
+*.dll

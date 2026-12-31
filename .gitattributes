@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.csv -text whitespace=cr-at-eol
+data/**/*.txt -text whitespace=cr-at-eol
+data/**/*.csv -diff

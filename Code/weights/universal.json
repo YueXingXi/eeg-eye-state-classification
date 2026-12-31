@@ -1,0 +1,27 @@
+{
+  "protocol": "bands-fooof-v2",
+  "features": [
+    "L_theta",
+    "L_alpha",
+    "L_beta",
+    "G_alpha"
+  ],
+  "model": {
+    "model": "M2",
+    "train_people": 46,
+    "train_windows": 552,
+    "intercept": 0.11093977024681095,
+    "mean_L_theta": 16.501688389376646,
+    "scale_L_theta": 6.2164090295229775,
+    "coef_L_theta": -0.8135784597082865,
+    "mean_L_alpha": 13.987556416324201,
+    "scale_L_alpha": 3.4071864436617356,
+    "coef_L_alpha": 0.5904531516650747,
+    "mean_L_beta": 12.099689717862105,
+    "scale_L_beta": 2.2210350715836262,
+    "coef_L_beta": -0.15472088025201955,
+    "mean_G_alpha": 2.3867844024577196,
+    "scale_G_alpha": 2.2893606843617684,
+    "coef_G_alpha": 1.144010987195772
+  }
+}
