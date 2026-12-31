@@ -2,6 +2,8 @@
 
 使用 Fp1、Fp2 两路前额脑电，对同一状态下连续 8 秒的信号进行离线分类。项目比较三种频谱特征组合在新被试上的识别效果，并评估个人阈值校准的作用。
 
+**[下载 Windows x64 桌面版（v1.0.0）](https://github.com/YueXingXi/eeg-eye-state-classification/releases/download/v1.0.0/EEG-Eye-State-v1.0.0-Windows-x64.zip)**，解压后可直接使用自带示例，详见[桌面版操作说明](#windows-桌面版)。
+
 **直接运行 [main.py](main.py)** 即可从原始数据训练模型、评估并显示三张 Matplotlib 图。完整实验使用仓库内的[脑电数据](../data/)，预测自备 CSV 只需项目内的 [M2 权重](weights/) 和运行环境。
 
 ## 快速运行
@@ -108,4 +110,12 @@ M2 将 13 个睁眼窗判为闭眼，将 14 个闭眼窗判为睁眼。与 M1 �
 - 电压单位为微伏。表头可用 `Fp1,Fp2` 或 `channel1,channel2`。无表头时仅接受按 Fp1、Fp2 排列的两列数值。250 Hz 至少需要 2,000 行。160 Hz 至少需要 1,280 行，并指定 `--fs 160`。
 - 无标签文件应为连续的同一状态。原始 `label` 中 1 表示睁眼，0 表示闭眼。输出表中的 `y` 和预测列以 1 表示闭眼。段号从 1 开始，起点按段内秒数计，省略起点时按种子抽窗。
 
-桌面程序的[前端模板和脚本](demo/_internal/ui/)及[预测接口](prediction_api.py)供参考。仓库未附桌面启动器或打包程序，直接预测请使用上面的命令。长选区的末窗可能与前窗重叠。本项目评估的是同一状态段内的分类效果，未评估连续信号中的状态切换检测。
+## Windows 桌面版
+
+[下载桌面版 ZIP](https://github.com/YueXingXi/eeg-eye-state-classification/releases/download/v1.0.0/EEG-Eye-State-v1.0.0-Windows-x64.zip) · [版本说明和校验值](https://github.com/YueXingXi/eeg-eye-state-classification/releases/tag/v1.0.0) · [界面模板与脚本](demo/_internal/ui/) · [预测接口](prediction_api.py)
+
+1. 在 Windows x64 上完整解压 ZIP，保留 `_internal` 和 `data` 目录。双击同级的 `睁闭眼识别.exe`。程序需要 [WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)，无需单独安装 Python。
+2. 选择「示例 A」或「示例 B」，点击「开始识别」。点击「核对标签」查看真实状态，点击「查看计算」查看特征和得分。
+3. 从示例切换到完整数据时，点击「选择目录」，打开仓库中的 `data/data_raw`。桌面版按被试编号和轮次查找 `S*/session*/eeg_data.csv`。单独的双通道 CSV 请使用上面的 `--choose` 命令。
+
+桌面版使用已训练的 M2 模型，按 8 秒逐窗预测。长选区的末窗可能与前窗重叠。本项目评估的是同一状态段内的分类效果，未评估连续信号中的状态切换检测。
